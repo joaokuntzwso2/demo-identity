@@ -1,0 +1,67 @@
+services:
+  is:
+    image: wso2/wso2is:7.2.0
+    container_name: wso2-is-72
+    ports:
+      - "9443:9443"
+    healthcheck:
+      test: ["CMD", "sh", "-c", "nc -z localhost 9443"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build:
+      context: ./marketplace-api
+    container_name: marketplace-api
+    depends_on:
+      is:
+        condition: service_healthy
+    environment:
+      PORT: "9000"
+      CORS_ORIGIN: "http://localhost:5173"
+
+      # API runs in docker, so it can reach IS via docker DNS name `is`
+      IS_SERVER_ORIGIN: "https://is:9443"
+
+      # IMPORTANT: issuer must match "iss" in the access token.
+      # Start with localhost (common when SPA uses https://localhost:9443).
+      IS_ISSUER: "https://localhost:9443/oauth2/token"
+
+      # JWKS fetched from IS inside docker network
+      IS_JWKS_URI: "https://is:9443/oauth2/jwks"
+
+      # Must match access token audience. Usually SPA client id.
+      IS_AUDIENCE: "${IS_AUDIENCE}"
+
+      ROLES_CLAIM_URI: "http://wso2.org/claims/role"
+      ADMIN_ROLES: "admin,app_admin,marketplace_admin"
+
+      # For local demo only (IS uses self-signed TLS)
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+    ports:
+      - "9000:9000"
+
+  spa:
+    build:
+      context: ./marketplace-demo
+    container_name: marketplace-spa
+    depends_on:
+      - api
+      - is
+    environment:
+      # SPA is used by the browser, so it must use localhost URLs
+      VITE_IS_SERVER_ORIGIN: "https://localhost:9443"
+      VITE_IS_CLIENT_ID: "${IS_AUDIENCE}"
+      VITE_IS_SIGN_IN_REDIRECT_URL: "http://localhost:5173/callback"
+      VITE_IS_SIGN_OUT_REDIRECT_URL: "http://localhost:5173/"
+      VITE_IS_SCOPES: "openid profile email"
+
+      VITE_API_BASE_URL: "http://localhost:9000"
+      VITE_API_ME_PATH: "/api/me"
+      VITE_API_ADMIN_PATH: "/api/admin"
+
+      VITE_ROLES_CLAIM_URI: "http://wso2.org/claims/role"
+      VITE_ADMIN_ROLES: "admin,app_admin,marketplace_admin"
+    ports:
+      - "5173:5173"

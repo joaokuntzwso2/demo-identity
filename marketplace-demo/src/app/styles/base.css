@@ -1,0 +1,38 @@
+:root{
+  --bg0:#070A12;
+  --bg1:#0B1220;
+  --card:#0F1B2E;
+  --card2:#0C1627;
+  --text:#EAF0FF;
+  --muted:#A8B3CF;
+
+  --primary:#6EE7FF;
+  --primary2:#8B5CF6;
+
+  --good:#34D399;
+  --warn:#FBBF24;
+  --danger:#FB7185;
+
+  --border:rgba(255,255,255,0.08);
+  --shadow: 0 12px 30px rgba(0,0,0,0.45);
+  --radius: 16px;
+  --radiusSm: 12px;
+  --max: 1140px;
+
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+*{ box-sizing: border-box; }
+html, body{ height:100%; }
+body{
+  margin:0;
+  font-family: var(--sans);
+  background: radial-gradient(1200px 800px at 20% 0%, rgba(110,231,255,0.18), transparent 55%),
+              radial-gradient(900px 600px at 95% 10%, rgba(139,92,246,0.22), transparent 55%),
+              linear-gradient(180deg, var(--bg0), var(--bg1));
+  color:var(--text);
+}
+
+a{ color:inherit; text-decoration:none; }
+code{ font-family: var(--mono); }
