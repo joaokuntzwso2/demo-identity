@@ -713,11 +713,11 @@ When fully configured, this project demonstrates:
 That combination is what makes this a strong reusable demo for WSO2 Identity Server 7.2.
 
 
-[1]: https://is.docs.wso2.com/en/next/guides/agentic-ai/ai-agents/agent-authentication/?utm_source=chatgpt.com "Agent authentication"
-[2]: https://is.docs.wso2.com/en/next/tutorials/secure-agentic-ai-systems/?utm_source=chatgpt.com "Secure Agentic AI Systems with WSO2 Identity Server"
-[3]: https://is.docs.wso2.com/en/next/guides/authorization/api-authorization/api-authorization/?utm_source=chatgpt.com "API Authorization with Role Based Access Control (RBAC)"
-[4]: https://is.docs.wso2.com/en/next/guides/users/manage-roles/?utm_source=chatgpt.com "Manage roles"
-[5]: https://is.docs.wso2.com/en/next/guides/agentic-ai/ai-agents/register-and-manage-agents/?utm_source=chatgpt.com "Register and manage agents"
-[6]: https://is.docs.wso2.com/en/next/guides/agentic-ai/ai-agents/access-control-for-agents/?utm_source=chatgpt.com "Access control for agents"
-[7]: https://is.docs.wso2.com/en/next/guides/agentic-ai/ai-agents/?utm_source=chatgpt.com "Identity for AI agents"
-[8]: https://is.docs.wso2.com/en/next/guides/agentic-ai/ai-agents/agent-credentials/?utm_source=chatgpt.com "Agent credentials"
+[1]: https://is.docs.wso2.com/en/next/guides/agentic-ai/ai-agents/agent-authentication/ "Agent authentication"
+[2]: https://is.docs.wso2.com/en/next/tutorials/secure-agentic-ai-systems/ "Secure Agentic AI Systems with WSO2 Identity Server"
+[3]: https://is.docs.wso2.com/en/next/guides/authorization/api-authorization/api-authorization/ "API Authorization with Role Based Access Control (RBAC)"
+[4]: https://is.docs.wso2.com/en/next/guides/users/manage-roles/ "Manage roles"
+[5]: https://is.docs.wso2.com/en/next/guides/agentic-ai/ai-agents/register-and-manage-agents/ "Register and manage agents"
+[6]: https://is.docs.wso2.com/en/next/guides/agentic-ai/ai-agents/access-control-for-agents/ "Access control for agents"
+[7]: https://is.docs.wso2.com/en/next/guides/agentic-ai/ai-agents/ "Identity for AI agents"
+[8]: https://is.docs.wso2.com/en/next/guides/agentic-ai/ai-agents/agent-credentials/ "Agent credentials"
