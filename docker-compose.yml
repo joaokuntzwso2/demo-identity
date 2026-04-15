@@ -4,11 +4,29 @@ services:
     container_name: wso2-is-72
     ports:
       - "9443:9443"
+    volumes:
+      - is_data:/home/wso2carbon/wso2is-7.2.0/repository
     healthcheck:
       test: ["CMD", "sh", "-c", "nc -z localhost 9443"]
       interval: 10s
       timeout: 5s
       retries: 30
+
+  agent:
+    build:
+      context: ./marketsphere-inventory-agent-bi
+      dockerfile: Dockerfile
+    container_name: marketplace-bi-agent
+    depends_on:
+      is:
+        condition: service_healthy
+    ports:
+      - "9091:9091"
+    volumes:
+      - ./marketsphere-inventory-agent-bi/Config.toml:/app/Config.toml:ro
+      - ./marketsphere-inventory-agent-bi/certs/is.crt:/app/certs/is.crt:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   api:
     build:
@@ -17,27 +35,35 @@ services:
     depends_on:
       is:
         condition: service_healthy
+      agent:
+        condition: service_started
     environment:
       PORT: "9000"
       CORS_ORIGIN: "http://localhost:5173"
 
-      # API runs in docker, so it can reach IS via docker DNS name `is`
+      # API runs in docker and reaches IS via service DNS.
       IS_SERVER_ORIGIN: "https://is:9443"
 
-      # IMPORTANT: issuer must match "iss" in the access token.
-      # Start with localhost (common when SPA uses https://localhost:9443).
+      # Must match the token iss claim.
       IS_ISSUER: "https://localhost:9443/oauth2/token"
 
-      # JWKS fetched from IS inside docker network
+      # JWKS fetched from IS inside docker network.
       IS_JWKS_URI: "https://is:9443/oauth2/jwks"
 
-      # Must match access token audience. Usually SPA client id.
-      IS_AUDIENCE: "${IS_AUDIENCE}"
+      # Comma-separated list of accepted audiences.
+      # Example:
+      #   SPA client id,https://marketsphere-api
+      IS_AUDIENCES: "${IS_AUDIENCES}"
 
       ROLES_CLAIM_URI: "http://wso2.org/claims/role"
       ADMIN_ROLES: "admin,app_admin,marketplace_admin"
 
-      # For local demo only (IS uses self-signed TLS)
+      BI_AGENT_BASE_URL: "http://agent:9091"
+
+      AGENT_REQUIRED_ROLES: "inventory-agent"
+      AGENT_SCOPES: "agent_inventory_read agent_inventory_write"
+
+      # Local demo only.
       NODE_TLS_REJECT_UNAUTHORIZED: "0"
     ports:
       - "9000:9000"
@@ -50,9 +76,11 @@ services:
       - api
       - is
     environment:
-      # SPA is used by the browser, so it must use localhost URLs
       VITE_IS_SERVER_ORIGIN: "https://localhost:9443"
-      VITE_IS_CLIENT_ID: "${IS_AUDIENCE}"
+
+      # SPA client id from .env
+      VITE_IS_CLIENT_ID: "${VITE_IS_CLIENT_ID}"
+
       VITE_IS_SIGN_IN_REDIRECT_URL: "http://localhost:5173/callback"
       VITE_IS_SIGN_OUT_REDIRECT_URL: "http://localhost:5173/"
       VITE_IS_SCOPES: "openid profile email"
@@ -65,3 +93,6 @@ services:
       VITE_ADMIN_ROLES: "admin,app_admin,marketplace_admin"
     ports:
       - "5173:5173"
+
+volumes:
+  is_data:

@@ -5,12 +5,18 @@ export type ApiResult = {
   rawText?: string;
 };
 
-export async function fetchJsonWithToken(input: RequestInfo, token: string): Promise<ApiResult> {
+export async function fetchJsonWithToken(
+  input: RequestInfo,
+  token: string,
+  init?: RequestInit
+): Promise<ApiResult> {
   const res = await fetch(input, {
-    method: "GET",
+    method: init?.method ?? "GET",
+    ...init,
     headers: {
       "Accept": "application/json",
-      "Authorization": `Bearer ${token}`
+      "Authorization": `Bearer ${token}`,
+      ...(init?.headers ?? {})
     }
   });
 

@@ -1,0 +1,6 @@
+target
+build
+dist
+.git
+.gitignore
+.DS_Store

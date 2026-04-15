@@ -39,6 +39,9 @@ export function NavBar() {
           <NavLink to="/api" className={({ isActive }) => (isActive ? "navLink active" : "navLink")}>
             API
           </NavLink>
+          <NavLink to="/agent" className={({ isActive }) => (isActive ? "navLink active" : "navLink")}>
+            Agent
+          </NavLink>
           <NavLink to="/admin" className={({ isActive }) => (isActive ? "navLink active" : "navLink")}>
             Admin
           </NavLink>

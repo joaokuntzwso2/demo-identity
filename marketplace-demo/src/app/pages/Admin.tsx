@@ -7,6 +7,7 @@ import { Pill } from "../components/Pill";
 
 export function Admin() {
   const { getAccessToken, getRoles } = useAuth();
+
   const [roles, setRoles] = React.useState<string[]>([]);
   const [result, setResult] = React.useState<any>(null);
   const [loading, setLoading] = React.useState<boolean>(true);
@@ -18,9 +19,12 @@ export function Admin() {
       try {
         const r = await getRoles();
         const token = await getAccessToken();
-        if (!token) throw new Error("No access token available.");
+        if (!token) {
+          throw new Error("No access token available.");
+        }
 
         const res = await callAdmin(token);
+
         if (!mounted) return;
         setRoles(r);
         setResult(res);
@@ -47,7 +51,7 @@ export function Admin() {
         <div className="card">
           <div className="cardTitle">Your roles</div>
           <div className="pillRow" style={{ marginTop: 10 }}>
-            {roles.map(r => (
+            {roles.map((r) => (
               <Pill key={r}>{r}</Pill>
             ))}
           </div>
@@ -66,8 +70,19 @@ export function Admin() {
             <li>Approve payouts</li>
             <li>View security alerts (step-up auth triggers)</li>
           </ul>
+
+          <div className="divider" />
+
+          <div className="cardTitle">Admin access story</div>
+          <ul className="list">
+            <li>Human admin signs in with the usual OIDC user flow.</li>
+            <li>RBAC controls access to protected admin capabilities.</li>
+            <li>Authorization is enforced server-side based on token claims.</li>
+          </ul>
+
           <div className="callout">
-            In the workshop: show how conditional MFA can protect payout changes, and how orgs/roles separate sellers vs admins.
+            In the workshop: use this page to explain traditional user and admin access, then move to the Agent page
+            to show autonomous non-human identity.
           </div>
         </div>
       </div>

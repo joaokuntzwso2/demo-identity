@@ -1,41 +1,80 @@
+import { Routes, Route } from "react-router-dom";
 import { NavBar } from "./components/NavBar";
-import { AppRoutes } from "./routes";
-import { getMissingConfigKeys } from "./utils/validateEnv";
-import { ErrorBanner } from "./components/ErrorBanner";
+import { RequireAuth, RequireRole } from "./auth/guards";
+
+import { Home } from "./pages/Home";
+import { Login } from "./pages/Login";
+import { Callback } from "./pages/Callback";
+import { Dashboard } from "./pages/Dashboard";
+import { Profile } from "./pages/Profile";
+import { ApiPlayground } from "./pages/ApiPlayground";
+import { Admin } from "./pages/Admin";
+import { AgentDemo } from "./pages/AgentDemo";
+import { Forbidden } from "./pages/Forbidden";
+import { NotFound } from "./pages/NotFound";
 
 export function App() {
-  const missing = getMissingConfigKeys();
-
   return (
-    <div className="appShell">
+    <>
       <NavBar />
 
-      {missing.length > 0 ? (
-        <div className="container" style={{ marginTop: 16 }}>
-          <ErrorBanner
-            title="Configuration missing"
-            message={`Please set these env vars in .env: ${missing.join(", ")}`}
-            actions={
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                <span className="hint">Tip: copy .env.example to .env and fill values.</span>
-              </div>
-            }
-          />
-        </div>
-      ) : null}
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/callback" element={<Callback />} />
 
-      <main className="main">
-        <AppRoutes />
-      </main>
+        <Route
+          path="/dashboard"
+          element={
+            <RequireAuth>
+              <Dashboard />
+            </RequireAuth>
+          }
+        />
 
-      <footer className="footer">
-        <div className="container footer__inner">
-          <div className="muted">
-            Demo theme: <b>MarketSphere</b> • OAuth2/OIDC with WSO2 IS 7.2 • CIAM workshop
-          </div>
-          <div className="muted">© {new Date().getFullYear()} Demo</div>
-        </div>
-      </footer>
-    </div>
+        <Route
+          path="/profile"
+          element={
+            <RequireAuth>
+              <Profile />
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/api"
+          element={
+            <RequireAuth>
+              <ApiPlayground />
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/agent"
+          element={
+            <RequireAuth>
+              <RequireRole>
+                <AgentDemo />
+              </RequireRole>
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <RequireAuth>
+              <RequireRole>
+                <Admin />
+              </RequireRole>
+            </RequireAuth>
+          }
+        />
+
+        <Route path="/forbidden" element={<Forbidden />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
   );
 }
