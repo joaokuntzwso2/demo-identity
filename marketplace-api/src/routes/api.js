@@ -47,25 +47,19 @@ apiRouter.get("/api/admin", requireAuth(), requireAnyAdminRole(), (req, res) => 
 });
 
 apiRouter.post(
-  "/api/admin/agent-chat",
+  "/api/admin/agent-run",
   requireAuth(),
   requireAnyAdminRole(),
-  async (req, res) => {
+  async (_req, res) => {
     try {
-      const message = String(
-        req.body?.message ?? "Reconcile inventory now and summarize the result."
-      );
-      const sessionId = String(req.body?.sessionId ?? "admin-demo");
-
-      const upstream = await fetch(`${config.biAgentBaseUrl}/chat`, {
+      const upstream = await fetch(`${config.biAgentBaseUrl}/run`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Accept": "application/json"
         },
         body: JSON.stringify({
-          sessionId,
-          message
+          action: "inventory_reconcile"
         })
       });
 

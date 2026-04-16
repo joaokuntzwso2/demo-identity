@@ -18,12 +18,14 @@ This project is designed to be reused for demos, workshops, and proof-of-concept
 This project demonstrates two identity models in the same system:
 
 ### Human identity
+
 A React SPA signs users in through WSO2 Identity Server and receives an access token. That token is then used to call protected APIs such as `/api/me` and `/api/admin`.
 
 ### Agent identity
+
 A Ballerina agent authenticates to WSO2 Identity Server as a registered AI agent, receives its own token, and calls a protected API endpoint. The API only accepts that call if the token is valid and contains the required audience, role, and scopes.
 
-This aligns with WSO2 Identity Server’s documented AI-agent model: agents are managed identities with credentials, authentication support, role-based controls, API authorization, and optional attribute-based controls. :contentReference[oaicite:0]{index=0}
+This aligns with WSO2 Identity Server’s documented AI-agent model: agents are managed identities with credentials, authentication support, role-based controls, API authorization, and optional attribute-based controls.
 
 ---
 
@@ -97,7 +99,7 @@ Marketplace API /api/agent/inventory/reconcile
 ### Autonomous agent flow
 
 1. Admin opens the **Agent** page
-2. SPA calls `POST /api/admin/agent-chat`
+2. SPA calls `POST /api/admin/agent-run`
 3. API forwards the request to the BI agent
 4. BI agent authenticates to WSO2 IS as an AI agent
 5. WSO2 IS issues an access token for the agent
@@ -605,13 +607,20 @@ Fix:
 
 ### `invalid_grant` / `PKCE validation failed`
 
-The PKCE flow got out of sync.
+The PKCE flow can occasionally get out of sync.
 
-Fix:
+Current mitigations in code:
 
+* deterministic `/run` endpoint for privileged execution
+* serialized token acquisition flow
+* bounded retry with backoff
+* small delay before token exchange
+
+If needed:
+
+* retry the action once
 * restart the BI agent
-* run a fresh request
-* avoid reusing a stale code or interrupted flow state
+* avoid testing while simultaneously changing WSO2 application or role settings
 
 ### Changes in WSO2 IS not reflected immediately
 
@@ -711,7 +720,6 @@ When fully configured, this project demonstrates:
 * audience, role, and scope enforcement
 
 That combination is what makes this a strong reusable demo for WSO2 Identity Server 7.2.
-
 
 [1]: https://is.docs.wso2.com/en/next/guides/agentic-ai/ai-agents/agent-authentication/ "Agent authentication"
 [2]: https://is.docs.wso2.com/en/next/tutorials/secure-agentic-ai-systems/ "Secure Agentic AI Systems with WSO2 Identity Server"

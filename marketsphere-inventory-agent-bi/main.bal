@@ -4,6 +4,8 @@ import ballerina/crypto;
 import ballerina/uuid;
 import ballerina/lang.regexp as regexp;
 import ballerinax/ai.openai as openai;
+import ballerina/lang.value;
+import ballerina/lang.runtime as runtime;
 
 // ---------------------------------
 // Configurable values
@@ -110,6 +112,15 @@ type ReconcileApiResponse record {|
     AuditInfo audit?;
 |};
 
+type DirectRunRequest record {|
+    string action?;
+|};
+
+type DirectRunResponse record {|
+    boolean ok;
+    string message;
+|};
+
 // ---------------------------------
 // Model + Agent
 // ---------------------------------
@@ -186,10 +197,32 @@ Actions taken: ${actionsText}
 listener http:Listener agentListener = new (agentPort);
 
 service / on agentListener {
+
+    // Conversational endpoint - keep for demos, but do not use it for the
+    // deterministic privileged action in the SPA.
     resource function post chat(@http:Payload ai:ChatReqMessage request)
             returns ai:ChatRespMessage|error {
         string reply = check inventoryAgent.run(request.message, sessionId = request.sessionId);
         return { message: reply };
+    }
+
+    // Deterministic endpoint - use this for the privileged inventory action.
+    resource function post run(@http:Payload DirectRunRequest request)
+            returns DirectRunResponse|error {
+        string action = request.action ?: "inventory_reconcile";
+
+        if action != "inventory_reconcile" {
+            return {
+                ok: false,
+                message: "Unsupported action."
+            };
+        }
+
+        string result = check runInventoryReconcile();
+        return {
+            ok: true,
+            message: result
+        };
     }
 }
 
@@ -198,6 +231,37 @@ service / on agentListener {
 // ---------------------------------
 
 isolated function getAutonomousAgentAccessToken() returns string|error {
+    lock {
+        int attempts = 0;
+        error? lastError = ();
+
+        while attempts < 3 {
+            attempts += 1;
+
+            string|error result = getAutonomousAgentAccessTokenOnce();
+            if result is string {
+                return result;
+            }
+
+            lastError = result;
+
+            if !isRetryablePkceError(result) {
+                return result;
+            }
+
+            // Small backoff before starting a completely fresh OAuth flow.
+            runtime:sleep(0.35);
+        }
+
+        if lastError is error {
+            return lastError;
+        }
+
+        return error("Unknown PKCE retry failure");
+    }
+}
+
+isolated function getAutonomousAgentAccessTokenOnce() returns string|error {
     string codeVerifier = generateCodeVerifier();
     string codeChallenge = generateCodeChallenge(codeVerifier);
 
@@ -250,15 +314,15 @@ isolated function getAutonomousAgentAccessToken() returns string|error {
 
     AuthnResponse authnResponse = check isClient->post("/oauth2/authn", authnRequest);
 
+    // Allow the upstream auth flow state to settle before exchanging the code.
+    runtime:sleep(0.20);
 
     string? authCodeMaybe = ();
 
-    // Handle authData.code (WSO2 7.2 behavior)
     if authnResponse.authData is AuthData {
         authCodeMaybe = (<AuthData>authnResponse.authData).code;
     }
 
-    // Fallback (older behavior)
     if authCodeMaybe is () {
         if authnResponse.code is string {
             authCodeMaybe = authnResponse.code;
@@ -287,11 +351,33 @@ isolated function getAutonomousAgentAccessToken() returns string|error {
         }
     }
 
-    return error(string `Authentication did not complete. flowStatus=${authnResponse.flowStatus ?: "unknown"}, flowType=${authnResponse.flowType ?: "unknown"}, payload=${authnResponse.toJsonString()}`);}
+    return error(string `Authentication did not complete. flowStatus=${authnResponse.flowStatus ?: "unknown"}, flowType=${authnResponse.flowType ?: "unknown"}, payload=${authnResponse.toJsonString()}`);
+}
 
 // ---------------------------------
 // Helpers
 // ---------------------------------
+
+isolated function isRetryablePkceError(error e) returns boolean {
+    var detail = e.detail();
+
+    var bodyValue = detail["body"];
+    if bodyValue is map<value:Cloneable> {
+        var errorValue = bodyValue["error"];
+        var descriptionValue = bodyValue["error_description"];
+
+        if errorValue is string && descriptionValue is string {
+            return errorValue == "invalid_grant" &&
+                descriptionValue.indexOf("PKCE validation failed") != -1;
+        }
+    }
+
+    string msg = e.toString();
+    boolean hasInvalidGrant = msg.indexOf("invalid_grant") != -1;
+    boolean hasPkce = msg.indexOf("PKCE validation failed") != -1;
+
+    return hasInvalidGrant && hasPkce;
+}
 
 isolated function generateCodeVerifier() returns string {
     string verifier = "";

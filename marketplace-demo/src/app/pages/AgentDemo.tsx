@@ -24,17 +24,15 @@ export function AgentDemo() {
         return;
       }
 
-      const message = "Reconcile inventory now and summarize the result for the demo audience.";
-      const res = await runAdminAgentDemo(token, message);
+      const res = await runAdminAgentDemo(token);
 
       setAgentResult({
         request: {
-          endpoint: "/api/admin/agent-chat",
+          endpoint: "/api/admin/agent-run",
           method: "POST",
           auth: "Bearer (admin user access token)",
           body: {
-            sessionId: "admin-demo",
-            message
+            action: "inventory_reconcile"
           }
         },
         response: res
@@ -64,11 +62,7 @@ export function AgentDemo() {
           </div>
 
           <div className="ctaRow" style={{ marginTop: 14 }}>
-            <button
-              className="btn btn--primary"
-              onClick={onRunAgentDemo}
-              disabled={agentLoading}
-            >
+            <button className="btn btn--primary" onClick={onRunAgentDemo} disabled={agentLoading}>
               {agentLoading ? "Running agent…" : "Run inventory agent"}
             </button>
           </div>
